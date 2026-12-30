@@ -129,3 +129,16 @@ export function createResponseRecord(draft, originalPost, now = new Date()) {
     },
   };
 }
+
+export function createProposalIssueUrl(repository, record) {
+  const [owner, name] = repository.split("/");
+  const url = new URL(
+    `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/issues/new`,
+  );
+  url.searchParams.set("title", `Respondo response proposal: ${record.id}`);
+  url.searchParams.set(
+    "body",
+    `<!-- respondo-response-proposal:v1 -->\n${JSON.stringify(record)}`,
+  );
+  return url.href;
+}

@@ -41,6 +41,15 @@ button {
   padding: 9px 14px;
 }
 button:hover { background: #0550ae; }
+.button {
+  background: #0969da;
+  border-radius: 6px;
+  color: #fff;
+  display: inline-block;
+  padding: 9px 14px;
+  text-decoration: none;
+}
+.button:hover { background: #0550ae; }
 .inline-form, .actions {
   align-items: center;
   display: flex;

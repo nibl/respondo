@@ -68,20 +68,20 @@
       </form>
 
       <section id="result" hidden>
-        <h2>Submit your response</h2>
+        <h2>Propose your response</h2>
         <p id="result-status" role="status"></p>
-        <p>Save this file as <code id="file-path"></code>.</p>
-        <pre id="record-preview"></pre>
-        <div class="actions">
-          <button id="download-record" type="button">Download JSON</button>
-          <button id="copy-record" type="button">Copy JSON</button>
-          <a id="fork-repository" target="_blank" rel="noopener noreferrer">Fork the author's repository</a>
-        </div>
-        <ol>
-          <li>Fork the original author's repository.</li>
-          <li>In your fork, create the file at the path above and paste or upload the JSON.</li>
-          <li>Open a pull request back to the original repository. The author approves the relationship by merging it.</li>
-        </ol>
+        <p>
+          <a id="submit-proposal" class="button" target="_blank" rel="noopener noreferrer">Open prefilled proposal issue</a>
+        </p>
+        <p>
+          On GitHub, review and submit the issue. Respondo will prepare a pull
+          request for the post author to review; nothing is published unless
+          the author merges it.
+        </p>
+        <details>
+          <summary>Show the response record</summary>
+          <pre id="record-preview"></pre>
+        </details>
       </section>
     </main>
     <footer>
