@@ -1,4 +1,4 @@
 {
   "schemaVersion": 1,
-  "repositories": [nibl/alice-responses,nibl/bob-responses]
+  "repositories": ["nibl/alice-responses","nibl/bob-responses"]
 }
