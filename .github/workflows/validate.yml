@@ -17,4 +17,4 @@ jobs:
           node-version: 22
       - run: npm test
       - run: npm run validate
-      - run: node src/build-index.js --registry registry.json --sources .build/sources --output "$RUNNER_TEMP/index.json"
+      - run: npm run validate:registry

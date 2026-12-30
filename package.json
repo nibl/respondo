@@ -9,6 +9,7 @@
   "scripts": {
     "test": "node --test",
     "validate": "node src/index.js",
+    "validate:registry": "node src/validate-registry.js",
     "fetch:sources": "node src/fetch-sources.js",
     "build:index": "node src/build-index.js"
   }
