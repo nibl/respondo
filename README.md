@@ -5,8 +5,10 @@ websites and platforms. It stores post metadata and links, not post contents.
 
 ## Author setup
 
-1. Create a public GitHub repository for your Respondo records.
-2. Follow the [repository conventions](docs/repository-conventions.md).
+1. Use the [Respondo author repository template](https://github.com/nibl/respondo-author-template/generate)
+   to create a public repository.
+2. Add metadata for your posts, following the
+   [repository conventions](docs/repository-conventions.md).
 3. Ask a Respondo maintainer to add `owner/repository` to the central
    [`registry.json`](registry.json) in a reviewed pull request. The repository
    must be public and its owner must consent.
@@ -55,3 +57,9 @@ host page does not need CORS configuration. A host site's Content Security
 Policy must allow the script and iframe origins. See
 [`docs/operations.md`](docs/operations.md) for registry review, publishing,
 and maintenance procedures.
+
+The widget and discovery page include a **Respond to this post** link for
+posts associated with a registered author repository. The response builder
+prefills the original post details, checks the response fields, and prepares
+the JSON file. The responder still forks the original author's repository and
+opens a pull request; merging it remains the author's approval.

@@ -97,7 +97,7 @@ export async function generateIndex(repositories, sourcesDirectory) {
   const relationships = [];
   const relationshipKeys = new Set();
 
-  function addPost(post, source) {
+  function addPost(post, source, repository = null) {
     const key = normalizeUrl(post.url);
     const metadata = toPostMetadata(post);
     const existing = postEntries.get(key);
@@ -112,10 +112,18 @@ export async function generateIndex(repositories, sourcesDirectory) {
       if (metadata.author.url < existing.post.author.url) {
         existing.post.author.url = metadata.author.url;
       }
+      if (repository && existing.repository && existing.repository !== repository) {
+        errors.push(
+          `${source}: post URL ${key} is registered in multiple author repositories`,
+        );
+      } else if (repository) {
+        existing.repository = repository;
+      }
     } else {
       postEntries.set(key, {
         post: metadata,
         signature: metadataSignature(post),
+        repository,
         relationships: [],
       });
     }
@@ -214,13 +222,14 @@ export async function generateIndex(repositories, sourcesDirectory) {
       }
 
       if (record.type === "post") {
-        addPost(record.post, `${fullName}/${relativePath}`);
+        addPost(record.post, `${fullName}/${relativePath}`, fullName);
         continue;
       }
 
       const originalKey = addPost(
         record.originalPost,
         `${fullName}/${relativePath}`,
+        fullName,
       );
       const responseKey = addPost(
         record.responsePost,
@@ -231,6 +240,7 @@ export async function generateIndex(repositories, sourcesDirectory) {
       const responsePost = toResponseMetadata(record.responsePost);
       const relationship = {
         id: relationshipId,
+        repository: fullName,
         updatedAt: record.updatedAt,
         originalPost,
         responsePost,
@@ -281,6 +291,7 @@ export async function generateIndex(repositories, sourcesDirectory) {
         ({ id, direction, counterpart }) => ({ id, direction, counterpart }),
       ),
     };
+    if (entry.repository) posts[key].repository = entry.repository;
   }
 
   return {
