@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "original-post",
+  "type": "post",
+  "createdAt": "2026-01-15T10:00:00Z",
+  "updatedAt": "2026-01-15T10:00:00Z",
+  "post": {
+    "url": "https://writer.example.com/posts/open-web",
+    "title": "Notes on the open web",
+    "author": {
+      "name": "Alex Writer",
+      "url": "https://writer.example.com/about"
+    },
+    "contentType": "article"
+  }
+}

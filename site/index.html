@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Discover direct responses between posts across the open web.">
+    <title>Respondo — discover direct responses</title>
+    <link rel="stylesheet" href="./site.css">
+  </head>
+  <body>
+    <header>
+      <h1>Respondo</h1>
+      <p>Discover direct responses between posts across the open web.</p>
+    </header>
+    <main>
+      <label for="search">Search posts and responses</label>
+      <input id="search" type="search" autocomplete="off" placeholder="Title, author, or URL">
+      <p id="status" role="status">Loading the public index…</p>
+      <section aria-labelledby="relationships-heading">
+        <h2 id="relationships-heading">Direct responses</h2>
+        <div id="relationships"></div>
+      </section>
+      <section aria-labelledby="posts-heading">
+        <h2 id="posts-heading">Indexed posts</h2>
+        <div id="posts"></div>
+      </section>
+    </main>
+    <footer>
+      <p>Respondo indexes public post metadata and links. It does not host linked posts.</p>
+    </footer>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

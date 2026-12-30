@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nibl.github.io/respondo/schema/record.schema.json",
+  "title": "Respondo record",
+  "oneOf": [
+    { "$ref": "#/$defs/postRecord" },
+    { "$ref": "#/$defs/responseRecord" }
+  ],
+  "$defs": {
+    "recordMetadata": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schemaVersion", "id", "createdAt", "updatedAt"]
+    },
+    "author": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "url": { "type": "string", "format": "uri", "pattern": "^https://" }
+      },
+      "required": ["name", "url"],
+      "additionalProperties": false
+    },
+    "post": {
+      "type": "object",
+      "properties": {
+        "url": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "author": { "$ref": "#/$defs/author" },
+        "contentType": {
+          "enum": ["article", "blog", "social", "video", "podcast", "other"]
+        },
+        "excerpt": { "type": "string", "minLength": 1 }
+      },
+      "required": ["url", "title", "author", "contentType"],
+      "additionalProperties": false
+    },
+    "responsePost": {
+      "allOf": [
+        { "$ref": "#/$defs/post" },
+        {
+          "type": "object",
+          "required": ["excerpt"],
+          "properties": {
+            "excerpt": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    },
+    "postRecord": {
+      "allOf": [
+        { "$ref": "#/$defs/recordMetadata" },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "const": "post" },
+            "post": { "$ref": "#/$defs/post" }
+          },
+          "required": ["type", "post"]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "responseRecord": {
+      "allOf": [
+        { "$ref": "#/$defs/recordMetadata" },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "const": "response" },
+            "originalPost": { "$ref": "#/$defs/post" },
+            "responsePost": { "$ref": "#/$defs/responsePost" }
+          },
+          "required": ["type", "originalPost", "responsePost"]
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

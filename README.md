@@ -1,0 +1,57 @@
+# Respondo
+
+Respondo is a public index of direct responses between posts on independent
+websites and platforms. It stores post metadata and links, not post contents.
+
+## Author setup
+
+1. Create a public GitHub repository for your Respondo records.
+2. Follow the [repository conventions](docs/repository-conventions.md).
+3. Ask a Respondo maintainer to add `owner/repository` to the central
+   [`registry.json`](registry.json) in a reviewed pull request. The repository
+   must be public and its owner must consent.
+4. Publish original-post metadata in your repository. A responder submits a
+   response record as a pull request to the original author's repository.
+   Merging that record is the original author's approval of the relationship.
+
+Only records on a registered repository's default branch are eligible for the
+public index. Pull request contents are public on GitHub, but are not included
+until merged and indexed. Index updates are periodic, not immediate.
+
+## Records and validation
+
+Records are JSON files under `records/posts/` or `records/responses/`. See
+[`docs/repository-conventions.md`](docs/repository-conventions.md) and the
+[`examples/`](examples/) directory for the format.
+
+Run the local checks with Node.js 20 or newer:
+
+```sh
+npm test
+npm run validate
+npm run validate -- path/to/record.json
+npm run validate -- path/to/records/
+```
+
+The validator reports malformed records and duplicate IDs or relationships.
+All post URLs and author profile URLs must use HTTPS. Excerpts are displayed as
+plain text and are limited to 100 words.
+
+## Discovery site and embed
+
+The discovery page and versioned widget are served from GitHub Pages. After
+Pages is enabled, install the widget on a post with:
+
+```html
+<script
+  src="https://nibl.github.io/respondo/embed/v1.js"
+  defer
+></script>
+```
+
+The embed places the widget in a separate iframe so its styles do not affect
+the host page. It reads the published index from the same Pages origin, so the
+host page does not need CORS configuration. A host site's Content Security
+Policy must allow the script and iframe origins. See
+[`docs/operations.md`](docs/operations.md) for registry review, publishing,
+and maintenance procedures.

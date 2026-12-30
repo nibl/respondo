@@ -1,0 +1,20 @@
+name: Validate Respondo
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run validate
+      - run: node src/build-index.js --registry registry.json --sources .build/sources --output "$RUNNER_TEMP/index.json"

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nibl.github.io/respondo/schema/registry.schema.json",
+  "title": "Respondo repository registry",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?/(?![^/]*\\.$)[A-Za-z0-9][A-Za-z0-9_.-]{0,98}[A-Za-z0-9_-]?$"
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": ["schemaVersion", "repositories"],
+  "additionalProperties": false
+}
