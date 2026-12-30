@@ -29,6 +29,24 @@
         </div>
       </section>
 
+      <section id="repository-setup" hidden>
+        <h2>Check the author's repository setup</h2>
+        <p id="setup-status" role="status"></p>
+        <ul id="setup-checks"></ul>
+        <p id="owner-guidance" hidden>
+          Respondo can't read the repository's private Actions setting from this
+          public page. The repository owner must open
+          <a id="actions-settings-link" target="_blank" rel="noopener noreferrer">Actions settings</a>
+          and enable <strong>Allow GitHub Actions to create and approve pull requests</strong>.
+          If you're not the owner, ask them to check it first.
+        </p>
+        <label id="owner-confirmation" hidden>
+          <input id="actions-permission-confirmed" type="checkbox">
+          The repository owner has enabled this setting or confirmed that it is enabled.
+        </label>
+        <button id="setup-retry" type="button" hidden>Check setup again</button>
+      </section>
+
       <form id="response-form" hidden>
         <section>
           <h2>Your response</h2>
@@ -68,20 +86,20 @@
       </form>
 
       <section id="result" hidden>
-        <h2>Submit your response</h2>
+        <h2>Propose your response</h2>
         <p id="result-status" role="status"></p>
-        <p>Save this file as <code id="file-path"></code>.</p>
-        <pre id="record-preview"></pre>
-        <div class="actions">
-          <button id="download-record" type="button">Download JSON</button>
-          <button id="copy-record" type="button">Copy JSON</button>
-          <a id="fork-repository" target="_blank" rel="noopener noreferrer">Fork the author's repository</a>
-        </div>
-        <ol>
-          <li>Fork the original author's repository.</li>
-          <li>In your fork, create the file at the path above and paste or upload the JSON.</li>
-          <li>Open a pull request back to the original repository. The author approves the relationship by merging it.</li>
-        </ol>
+        <p>
+          <a id="submit-proposal" class="button" target="_blank" rel="noopener noreferrer">Open prefilled proposal issue</a>
+        </p>
+        <p>
+          On GitHub, review and submit the issue. Respondo will prepare a pull
+          request for the post author to review; nothing is published unless
+          the author merges it.
+        </p>
+        <details>
+          <summary>Show the response record</summary>
+          <pre id="record-preview"></pre>
+        </details>
       </section>
     </main>
     <footer>

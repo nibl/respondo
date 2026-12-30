@@ -69,5 +69,11 @@ response to its original post.
 
 The local validator is available with `npm run validate -- <file-or-dir>`.
 The discovery page and widget also link to a browser-based response builder for
-posts whose author repository is known. It prepares the record file but does
-not submit the pull request on the responder's behalf.
+posts whose author repository is known. It opens a prefilled proposal issue in
+that repository. The author repository's Actions workflow validates the issue
+and opens a pull request; the responder does not need to fork the repository or
+edit JSON. The repository owner must allow GitHub Actions to create pull
+requests. The builder checks that Issues and the proposal workflow are enabled,
+then links to the repository's Actions settings for the owner to confirm the
+permission; GitHub does not expose that setting to anonymous website visitors.
+The workflow never merges proposals.

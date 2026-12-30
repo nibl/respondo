@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   countWords,
+  createProposalIssueUrl,
   createResponseRecord,
   slugify,
   validateResponseDraft,
@@ -77,4 +78,22 @@ test("builds the version 1 relationship record with matching timestamps", () => 
   assert.equal(record.originalPost.url, originalPost.url);
   assert.equal(record.responsePost.excerpt, draft.excerpt);
   assert.deepEqual(validateRecord(record).errors, []);
+});
+
+test("creates a prefilled issue URL carrying the response record", () => {
+  const record = createResponseRecord(draft, originalPost);
+  const issueUrl = new URL(
+    createProposalIssueUrl("alice/alice-responses", record),
+  );
+  assert.equal(
+    issueUrl.pathname,
+    "/alice/alice-responses/issues/new",
+  );
+  assert.equal(
+    issueUrl.searchParams.get("title"),
+    `Respondo response proposal: ${record.id}`,
+  );
+  const [marker, json] = issueUrl.searchParams.get("body").split("\n", 2);
+  assert.equal(marker, "<!-- respondo-response-proposal:v1 -->");
+  assert.deepEqual(JSON.parse(json), record);
 });
