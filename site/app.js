@@ -86,6 +86,15 @@ function render() {
       `${entry.relationships.length} direct response${entry.relationships.length === 1 ? "" : "s"}`;
     article.append(detail);
 
+    if (entry.repository) {
+      const respond = document.createElement("a");
+      const builderUrl = new URL("./respond.html", import.meta.url);
+      builderUrl.searchParams.set("url", entry.post.url);
+      respond.href = builderUrl.href;
+      respond.textContent = "Respond to this post";
+      article.append(respond);
+    }
+
     postList.append(article);
   }
 

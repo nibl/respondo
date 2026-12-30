@@ -77,6 +77,8 @@ test("builds stable lookups for both sides of each merged relationship", async (
 
   assert.deepEqual(first, second);
   assert.equal(first.relationships.length, 1);
+  assert.equal(first.relationships[0].repository, "owner/records");
+  assert.equal(first.posts[originalKey].repository, "owner/records");
   assert.equal(first.posts[originalKey].relationships[0].direction, "original");
   assert.equal(
     first.posts[originalKey].relationships[0].counterpart.excerpt,
@@ -108,5 +110,48 @@ test("rejects malformed or misplaced records rather than emitting a partial inde
       sources,
     ),
     /Index build rejected invalid source data/,
+  );
+});
+
+test("rejects a post URL assigned to more than one author repository", async (t) => {
+  const directory = await mkdtemp(path.join(tmpdir(), "respondo-owner-conflict-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const sources = path.join(directory, "sources");
+  const post = {
+    url: "https://example.com/one-post",
+    title: "One post",
+    author: { name: "Author", url: "https://example.com/about" },
+    contentType: "article",
+  };
+  const record = (id) => ({
+    schemaVersion: 1,
+    id,
+    type: "post",
+    createdAt: "2026-01-01T00:00:00Z",
+    updatedAt: "2026-01-01T00:00:00Z",
+    post,
+  });
+  await writeRecord(
+    path.join(sources, "owner-a", "records"),
+    "posts",
+    "one-post.json",
+    record("one-post"),
+  );
+  await writeRecord(
+    path.join(sources, "owner-b", "records"),
+    "posts",
+    "one-post.json",
+    record("one-post"),
+  );
+
+  await assert.rejects(
+    generateIndex(
+      [
+        { owner: "owner-a", name: "records", fullName: "owner-a/records" },
+        { owner: "owner-b", name: "records", fullName: "owner-b/records" },
+      ],
+      sources,
+    ),
+    /multiple author repositories/,
   );
 });

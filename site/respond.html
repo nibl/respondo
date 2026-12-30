@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Prepare a direct response record for an indexed post.">
+    <title>Respond to a post - Respondo</title>
+    <link rel="stylesheet" href="./site.css">
+  </head>
+  <body>
+    <header>
+      <a href="./">Respondo</a>
+      <h1>Respond to a post</h1>
+      <p>Prepare a response record and propose it to the original post author's repository.</p>
+    </header>
+    <main>
+      <section>
+        <h2>Original post</h2>
+        <label for="original-url">Original post URL</label>
+        <div class="inline-form">
+          <input id="original-url" type="url" required placeholder="https://example.com/post">
+          <button id="load-post" type="button">Find post</button>
+        </div>
+        <p id="lookup-status" role="status"></p>
+        <div id="original-summary" hidden>
+          <h3 id="original-title"></h3>
+          <p id="original-byline" class="muted"></p>
+          <p>Submit the proposal to <a id="target-repository" target="_blank" rel="noopener noreferrer"></a>.</p>
+        </div>
+      </section>
+
+      <form id="response-form" hidden>
+        <section>
+          <h2>Your response</h2>
+          <label for="response-url">Response post URL</label>
+          <input id="response-url" type="url" required placeholder="https://example.com/my-response">
+
+          <label for="response-title">Title</label>
+          <input id="response-title" type="text" maxlength="300" required>
+
+          <label for="author-name">Your name</label>
+          <input id="author-name" type="text" maxlength="120" required>
+
+          <label for="author-url">Your public profile URL</label>
+          <input id="author-url" type="url" required placeholder="https://example.com/about">
+
+          <label for="content-type">Content type</label>
+          <select id="content-type" required>
+            <option value="">Choose one</option>
+            <option value="article">Article</option>
+            <option value="blog">Blog</option>
+            <option value="social">Social post</option>
+            <option value="video">Video</option>
+            <option value="podcast">Podcast</option>
+            <option value="other">Other</option>
+          </select>
+
+          <label for="excerpt">Short description or excerpt</label>
+          <textarea id="excerpt" rows="4" required></textarea>
+          <p id="word-count" class="muted" aria-live="polite">0 of 100 words</p>
+
+          <label for="record-id">Record ID</label>
+          <input id="record-id" type="text" maxlength="64" pattern="[a-z0-9][a-z0-9-]{0,63}" required>
+          <p class="muted">Generated from your name and title. Keep it unique in the author's repository.</p>
+          <p id="form-error" class="error" role="alert" hidden></p>
+          <button type="submit">Prepare response record</button>
+        </section>
+      </form>
+
+      <section id="result" hidden>
+        <h2>Submit your response</h2>
+        <p id="result-status" role="status"></p>
+        <p>Save this file as <code id="file-path"></code>.</p>
+        <pre id="record-preview"></pre>
+        <div class="actions">
+          <button id="download-record" type="button">Download JSON</button>
+          <button id="copy-record" type="button">Copy JSON</button>
+          <a id="fork-repository" target="_blank" rel="noopener noreferrer">Fork the author's repository</a>
+        </div>
+        <ol>
+          <li>Fork the original author's repository.</li>
+          <li>In your fork, create the file at the path above and paste or upload the JSON.</li>
+          <li>Open a pull request back to the original repository. The author approves the relationship by merging it.</li>
+        </ol>
+      </section>
+    </main>
+    <footer>
+      <p>Respondo stores public metadata and links, not the posts themselves. Submit only an excerpt you may share publicly.</p>
+    </footer>
+    <script type="module" src="./respond.js"></script>
+  </body>
+</html>

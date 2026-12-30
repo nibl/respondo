@@ -5,6 +5,11 @@ maintainer must add it to the central allowlist in [`../registry.json`](../regis
 before it can be indexed. Its default branch is the source of approved
 records; pull request branches are not indexed.
 
+New authors can create their repository from the
+[Respondo author repository template](https://github.com/nibl/respondo-author-template/generate).
+The template includes the record locations, examples, instructions, and a
+GitHub Actions validation check.
+
 ## Layout
 
 ```text
@@ -63,3 +68,6 @@ The relationship direction matters: a response is always recorded as a
 response to its original post.
 
 The local validator is available with `npm run validate -- <file-or-dir>`.
+The discovery page and widget also link to a browser-based response builder for
+posts whose author repository is known. It prepares the record file but does
+not submit the pull request on the responder's behalf.

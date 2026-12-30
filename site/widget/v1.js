@@ -92,15 +92,37 @@ async function loadWidget() {
     }
 
     const post = index.posts[currentUrl];
-    if (post && !Array.isArray(post.relationships)) {
-      throw new Error("The published post entry has an unsupported format.");
-    }
-    if (!post?.relationships?.length) {
-      showMessage("No indexed direct responses for this post yet.");
+    if (!post) {
+      showMessage("This post isn't in the published Respondo index yet.");
       return;
+    }
+    if (!Array.isArray(post.relationships)) {
+      throw new Error("The published post entry has an unsupported format.");
     }
 
     content.replaceChildren();
+    if (post.repository) {
+      const responseLink = document.createElement("a");
+      const builderUrl = new URL("../respond.html", document.baseURI);
+      builderUrl.searchParams.set("url", post.post.url);
+      responseLink.href = builderUrl.href;
+      responseLink.target = "_blank";
+      responseLink.rel = "noopener noreferrer";
+      responseLink.textContent = "Respond to this post";
+      const action = document.createElement("p");
+      action.append(responseLink);
+      content.append(action);
+    }
+
+    if (post.relationships.length === 0) {
+      const message = document.createElement("p");
+      message.className = "muted";
+      message.textContent = "No indexed direct responses yet.";
+      content.append(message);
+      resizeFrame();
+      return;
+    }
+
     for (const relationship of post.relationships) {
       const article = document.createElement("article");
       const heading = document.createElement("h2");
