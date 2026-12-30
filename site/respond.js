@@ -6,12 +6,26 @@ import {
   slugify,
   validateResponseDraft,
 } from "./response-builder.js";
+import {
+  inspectResponseRepository,
+  repositoryActionsSettingsUrl,
+} from "./repository-readiness.js";
 
 const lookupStatus = document.querySelector("#lookup-status");
 const originalUrlInput = document.querySelector("#original-url");
 const summary = document.querySelector("#original-summary");
 const responseForm = document.querySelector("#response-form");
 const result = document.querySelector("#result");
+const repositorySetup = document.querySelector("#repository-setup");
+const setupStatus = document.querySelector("#setup-status");
+const setupChecks = document.querySelector("#setup-checks");
+const setupRetry = document.querySelector("#setup-retry");
+const actionsSettingsLink = document.querySelector("#actions-settings-link");
+const ownerGuidance = document.querySelector("#owner-guidance");
+const actionsPermissionConfirmed = document.querySelector(
+  "#actions-permission-confirmed",
+);
+const ownerConfirmation = document.querySelector("#owner-confirmation");
 const formError = document.querySelector("#form-error");
 const recordIdInput = document.querySelector("#record-id");
 const authorNameInput = document.querySelector("#author-name");
@@ -22,6 +36,8 @@ let index;
 let originalPost;
 let targetRepository;
 let recordIdWasEdited = false;
+let setupReady = false;
+let setupRequest = 0;
 
 function setLookupStatus(message, isError = false) {
   lookupStatus.textContent = message;
@@ -46,6 +62,65 @@ function updateWordCount() {
   result.hidden = true;
 }
 
+function resetRepositorySetup() {
+  setupRequest += 1;
+  setupReady = false;
+  repositorySetup.hidden = true;
+  responseForm.hidden = true;
+  result.hidden = true;
+  setupChecks.replaceChildren();
+  setupRetry.hidden = true;
+  ownerConfirmation.hidden = true;
+  ownerGuidance.hidden = true;
+  actionsPermissionConfirmed.checked = false;
+}
+
+async function checkRepositorySetup(repository) {
+  const request = ++setupRequest;
+  repositorySetup.hidden = false;
+  responseForm.hidden = true;
+  result.hidden = true;
+  setupStatus.textContent = "Checking the repository's public setup...";
+  setupStatus.classList.remove("error");
+  setupChecks.replaceChildren();
+  ownerConfirmation.hidden = true;
+  ownerGuidance.hidden = true;
+  setupRetry.hidden = true;
+  actionsPermissionConfirmed.checked = false;
+  actionsSettingsLink.href = repositoryActionsSettingsUrl(repository);
+
+  try {
+    const readiness = await inspectResponseRepository(repository);
+    if (request !== setupRequest) return;
+    for (const check of readiness.checks) {
+      const item = document.createElement("li");
+      item.textContent = check.ready
+        ? `Ready: ${check.label}.`
+        : `Not ready: ${check.problem}`;
+      setupChecks.append(item);
+    }
+
+    setupReady = readiness.ready;
+    if (setupReady) {
+      setupStatus.textContent =
+        "The public setup checks passed. One repository setting needs the owner's confirmation.";
+      ownerGuidance.hidden = false;
+      ownerConfirmation.hidden = false;
+    } else {
+      setupStatus.textContent =
+        "This repository isn't ready to accept response proposals yet.";
+      setupStatus.classList.add("error");
+      setupRetry.hidden = false;
+    }
+  } catch (error) {
+    if (request !== setupRequest) return;
+    setupReady = false;
+    setupStatus.textContent = error.message;
+    setupStatus.classList.add("error");
+    setupRetry.hidden = false;
+  }
+}
+
 function setOriginalPost(entry) {
   const repository = entry.repository;
   if (
@@ -55,9 +130,8 @@ function setOriginalPost(entry) {
   ) {
     originalPost = null;
     targetRepository = null;
+    resetRepositorySetup();
     summary.hidden = true;
-    responseForm.hidden = true;
-    result.hidden = true;
     setLookupStatus(
       "This post has no registered author repository in the index yet.",
       true,
@@ -77,8 +151,7 @@ function setOriginalPost(entry) {
     .join("/")}`;
   repositoryLink.textContent = repository;
   summary.hidden = false;
-  responseForm.hidden = false;
-  result.hidden = true;
+  checkRepositorySetup(repository);
   setLookupStatus("Original post found.");
   updateSuggestedId();
 }
@@ -95,9 +168,8 @@ async function findOriginalPost() {
   } catch {
     originalPost = null;
     targetRepository = null;
+    resetRepositorySetup();
     summary.hidden = true;
-    responseForm.hidden = true;
-    result.hidden = true;
     setLookupStatus("Enter a valid HTTPS post URL.", true);
     return;
   }
@@ -106,9 +178,8 @@ async function findOriginalPost() {
   if (!entry?.post) {
     originalPost = null;
     targetRepository = null;
+    resetRepositorySetup();
     summary.hidden = true;
-    responseForm.hidden = true;
-    result.hidden = true;
     setLookupStatus("This post isn't in the published index yet.", true);
     return;
   }
@@ -183,6 +254,12 @@ async function loadIndex() {
 document.querySelector("#load-post").addEventListener("click", findOriginalPost);
 document.querySelector("#response-form").addEventListener("submit", (event) => {
   event.preventDefault();
+  if (!setupReady || !actionsPermissionConfirmed.checked) {
+    setupStatus.textContent =
+      "Confirm the repository's pull-request setting before preparing a response.";
+    setupStatus.classList.add("error");
+    return;
+  }
   if (!originalPost || !targetRepository) {
     setLookupStatus("Find an indexed original post first.", true);
     return;
@@ -200,6 +277,17 @@ document.querySelector("#response-form").addEventListener("submit", (event) => {
   }
 
   showRecord(createResponseRecord(draft, originalPost));
+});
+
+actionsPermissionConfirmed.addEventListener("change", () => {
+  responseForm.hidden = !(setupReady && actionsPermissionConfirmed.checked);
+  result.hidden = true;
+  if (setupReady && actionsPermissionConfirmed.checked) {
+    setLookupStatus("Repository setup confirmed. You can prepare your response.");
+  }
+});
+setupRetry.addEventListener("click", () => {
+  if (targetRepository) checkRepositorySetup(targetRepository);
 });
 
 recordIdInput.addEventListener("input", () => {

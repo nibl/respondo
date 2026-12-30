@@ -29,6 +29,10 @@ input, textarea, select {
   padding: 10px;
   width: 100%;
 }
+#actions-permission-confirmed {
+  margin: 0 8px 0 0;
+  width: auto;
+}
 
 input, textarea, select, button { margin-bottom: 14px; }
 button {

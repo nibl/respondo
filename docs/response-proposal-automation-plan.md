@@ -23,6 +23,12 @@ The original post author still approves a proposal by merging its pull request.
 
 - Replace the JSON download/copy and manual fork/PR instructions with an
   **Open proposal** action.
+- Before showing the response form, verify the public repository metadata,
+  Issues feature, and required template workflow files.
+- Link directly to the repository's Actions settings and ask the owner to
+  confirm the pull-request permission before the responder can proceed.
+- Explain that GitHub does not expose that private setting to the public
+  response builder, so the owner confirmation is necessary.
 - Encode the validated record as structured data in the prefilled issue body.
 - Keep the generated record preview available so the responder can review
   exactly what will be proposed.
@@ -46,6 +52,8 @@ The original post author still approves a proposal by merging its pull request.
   validation/permission error.
 - Document that repository Actions settings must allow GitHub Actions to
   create pull requests.
+- Give a specific Actions-settings link and setup instructions in any
+  permission-denied issue comment.
 
 ### Existing author repositories
 
@@ -68,6 +76,9 @@ The original post author still approves a proposal by merging its pull request.
 
 - A repository owner must enable **Allow GitHub Actions to create and approve
   pull requests** (GitHub's setting label) for the token to open a PR.
+- The public response builder can check whether Issues and the workflow files
+  are present, but GitHub requires authenticated administrator access to read
+  the Actions permission setting. The owner must confirm that setting.
 - `GITHUB_TOKEN` is generated for each workflow run; repository owners do not
   create or store a token.
 - The workflow runs only in the target repository and can write only there.

@@ -60,9 +60,10 @@ and maintenance procedures.
 
 The widget and discovery page include a **Respond to this post** link for
 posts associated with a registered author repository. The response builder
-prefills the original post details and checks the response fields, then opens
-a prefilled proposal issue in the author's repository. Its repository-local
-GitHub Actions workflow validates the proposal and opens a pull request. The
-author still reviews and merges that pull request to approve the relationship.
+checks the author's public repository setup, then prefills the original post
+details and opens a proposal issue. Before continuing, the repository owner
+must confirm that Actions is allowed to create pull requests. Its
+repository-local workflow validates the proposal and opens a pull request; the
+author still reviews and merges it to approve the relationship.
 See [`docs/response-proposal-automation-plan.md`](docs/response-proposal-automation-plan.md)
 for the design and rollout details.
