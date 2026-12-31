@@ -50,26 +50,46 @@ Pages is enabled, install the widget on a post with:
     Load direct responses from Respondo? This sends your IP address and this
     page URL to GitHub Pages, operated by Microsoft in the United States.
   </p>
-  <button type="button" id="respondo-load">Allow and load</button>
-  <button type="button" id="respondo-decline">Not now</button>
+  <button type="button" id="respondo-load-session">
+    Allow and load for this browsing session
+  </button>
+  <button type="button" id="respondo-load-once">
+    Allow and load only once
+  </button>
 </div>
 
 <script>
-  const decline = document.querySelector("#respondo-decline");
-  const load = document.querySelector("#respondo-load");
+  const consentKey = "respondo-widget-consent-v1";
+  const consent = document.querySelector("#respondo-consent");
 
-  load.addEventListener("click", () => {
-    document.querySelector("#respondo-consent").remove();
+  function loadRespondo(remember) {
+    if (remember) {
+      try {
+        sessionStorage.setItem(consentKey, "granted");
+      } catch (error) {
+        console.warn("Respondo could not save session consent in browser storage.", error);
+      }
+    }
+
+    consent.remove();
     const script = document.createElement("script");
     script.src = "https://nibl.github.io/respondo/embed/v1.js";
     script.dataset.respondoConsent = "given";
     document.body.append(script);
+  }
+
+  document.querySelector("#respondo-load-session").addEventListener("click", () => {
+    loadRespondo(true);
+  });
+  document.querySelector("#respondo-load-once").addEventListener("click", () => {
+    loadRespondo(false);
   });
 
-  decline.addEventListener("click", () => {
-    document.querySelector("#respondo-consent").textContent =
-      "Respondo wasn't loaded.";
-  });
+  try {
+    if (sessionStorage.getItem(consentKey) === "granted") loadRespondo(false);
+  } catch (error) {
+    console.warn("Respondo could not read session consent from browser storage.", error);
+  }
 </script>
 ```
 
@@ -83,7 +103,8 @@ and maintenance procedures.
 The widget does not request or load the published index until the visitor
 accepts the consent prompt. The prompt explains that GitHub Pages, operated by
 Microsoft, receives the visitor's IP address and page URL in the United States.
-Both widget and iframe consent defaults remain opt-in.
+The session choice is stored in the host page's `sessionStorage`; the one-time
+choice is not saved.
 
 The widget and discovery page include a **Respond to this post** link for
 posts associated with a registered author repository. The response builder
