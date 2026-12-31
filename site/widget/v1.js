@@ -2,6 +2,7 @@ import { normalizeUrl } from "../normalize-url.js";
 
 const parameters = new URLSearchParams(window.location.search);
 const content = document.querySelector("#content");
+const consent = document.querySelector("#consent");
 
 function resizeFrame() {
   window.parent.postMessage(
@@ -156,4 +157,23 @@ async function loadWidget() {
   }
 }
 
-loadWidget();
+if (parameters.get("consent") === "given") {
+  consent.hidden = true;
+  content.hidden = false;
+  loadWidget();
+} else {
+  consent.querySelector('[data-choice="accept"]').addEventListener("click", () => {
+    consent.hidden = true;
+    content.hidden = false;
+    loadWidget();
+  });
+
+  consent.querySelector('[data-choice="decline"]').addEventListener("click", () => {
+    consent.replaceChildren(
+      document.createTextNode("Respondo wasn't loaded. Reload the page to change this choice."),
+    );
+    resizeFrame();
+  });
+
+  resizeFrame();
+}

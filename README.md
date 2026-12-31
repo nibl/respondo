@@ -45,10 +45,32 @@ The discovery page and versioned widget are served from GitHub Pages. After
 Pages is enabled, install the widget on a post with:
 
 ```html
-<script
-  src="https://nibl.github.io/respondo/embed/v1.js"
-  defer
-></script>
+<div id="respondo-consent">
+  <p>
+    Load direct responses from Respondo? This sends your IP address and this
+    page URL to GitHub Pages, operated by Microsoft in the United States.
+  </p>
+  <button type="button" id="respondo-load">Allow and load</button>
+  <button type="button" id="respondo-decline">Not now</button>
+</div>
+
+<script>
+  const decline = document.querySelector("#respondo-decline");
+  const load = document.querySelector("#respondo-load");
+
+  load.addEventListener("click", () => {
+    document.querySelector("#respondo-consent").remove();
+    const script = document.createElement("script");
+    script.src = "https://nibl.github.io/respondo/embed/v1.js";
+    script.dataset.respondoConsent = "given";
+    document.body.append(script);
+  });
+
+  decline.addEventListener("click", () => {
+    document.querySelector("#respondo-consent").textContent =
+      "Respondo wasn't loaded.";
+  });
+</script>
 ```
 
 The embed places the widget in a separate iframe so its styles do not affect
@@ -57,6 +79,11 @@ host page does not need CORS configuration. A host site's Content Security
 Policy must allow the script and iframe origins. See
 [`docs/operations.md`](docs/operations.md) for registry review, publishing,
 and maintenance procedures.
+
+The widget does not request or load the published index until the visitor
+accepts the consent prompt. The prompt explains that GitHub Pages, operated by
+Microsoft, receives the visitor's IP address and page URL in the United States.
+Both widget and iframe consent defaults remain opt-in.
 
 The widget and discovery page include a **Respond to this post** link for
 posts associated with a registered author repository. The response builder
