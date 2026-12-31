@@ -13,6 +13,9 @@
 
   const widgetUrl = new URL("../widget/v1.html", scriptUrl);
   widgetUrl.searchParams.set("url", window.location.href);
+  if (script.dataset.respondoConsent === "given") {
+    widgetUrl.searchParams.set("consent", "given");
+  }
 
   const indexUrl = script.dataset.indexUrl;
   if (indexUrl) {
@@ -55,5 +58,62 @@
     }
   });
 
-  script.insertAdjacentElement("afterend", frame);
+  if (script.dataset.respondoConsent === "given") {
+    script.insertAdjacentElement("afterend", frame);
+    return;
+  }
+
+  const consent = document.createElement("div");
+  consent.className = "respondo-consent";
+  consent.setAttribute("role", "region");
+  consent.setAttribute("aria-label", "Respondo privacy consent");
+  consent.innerHTML = `
+    <strong>Load direct responses from Respondo?</strong>
+    <p>Allowing this widget sends your IP address and this page URL to GitHub Pages,
+    a service operated by Microsoft in the United States.</p>
+    <button type="button" data-respondo-consent="accept">Allow and load</button>
+    <button type="button" data-respondo-consent="decline">Not now</button>
+  `;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    .respondo-consent {
+      box-sizing: border-box;
+      max-width: 900px;
+      margin: 0;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      padding: 14px 16px;
+      color: #24292f;
+      background: #fff;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    .respondo-consent p { margin: 6px 0 12px; }
+    .respondo-consent button {
+      margin: 0 8px 0 0;
+      border: 0;
+      border-radius: 6px;
+      padding: 9px 14px;
+      color: #fff;
+      background: #0969da;
+      font: inherit;
+      cursor: pointer;
+    }
+    .respondo-consent button[data-respondo-consent="decline"] {
+      color: #24292f;
+      background: #eaeef2;
+    }
+  `;
+  script.insertAdjacentElement("beforebegin", style);
+  script.insertAdjacentElement("afterend", consent);
+
+  consent.querySelector('[data-respondo-consent="accept"]').addEventListener("click", () => {
+    consent.replaceWith(frame);
+  });
+
+  consent.querySelector('[data-respondo-consent="decline"]').addEventListener("click", () => {
+    consent.replaceChildren(
+      document.createTextNode("Respondo wasn't loaded. Reload the page to change this choice."),
+    );
+  });
 })();

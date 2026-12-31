@@ -19,12 +19,34 @@
       p { margin: 4px 0 0; }
       a { color: #0969da; overflow-wrap: anywhere; }
       .muted, #status { color: #57606a; }
+      #consent p { margin: 6px 0 12px; }
+      #consent button {
+        margin-right: 8px;
+        border: 0;
+        border-radius: 6px;
+        padding: 8px 12px;
+        color: #fff;
+        background: #0969da;
+        font: inherit;
+        cursor: pointer;
+      }
+      #consent button[data-choice="decline"] {
+        color: #24292f;
+        background: #eaeef2;
+      }
     </style>
   </head>
   <body>
     <main>
       <h1>Direct responses</h1>
-      <div id="content"><p id="status" role="status">Loading Respondo...</p></div>
+      <div id="consent" role="region" aria-label="Respondo privacy consent">
+        <strong>Load direct responses from GitHub Pages?</strong>
+        <p>Allowing this widget sends your IP address and this page URL to GitHub Pages,
+        a service operated by Microsoft in the United States.</p>
+        <button type="button" data-choice="accept">Allow and load</button>
+        <button type="button" data-choice="decline">Not now</button>
+      </div>
+      <div id="content" hidden></div>
     </main>
     <script type="module" src="./v1.js"></script>
   </body>
