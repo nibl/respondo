@@ -3,6 +3,24 @@ import { normalizeUrl } from "../normalize-url.js";
 const parameters = new URLSearchParams(window.location.search);
 const content = document.querySelector("#content");
 const consent = document.querySelector("#consent");
+const consentKey = "respondo-widget-consent-v1";
+
+function hasSessionConsent() {
+  try {
+    return window.sessionStorage.getItem(consentKey) === "granted";
+  } catch (error) {
+    console.warn("Respondo could not read session consent from browser storage.", error);
+    return false;
+  }
+}
+
+function rememberSessionConsent() {
+  try {
+    window.sessionStorage.setItem(consentKey, "granted");
+  } catch (error) {
+    console.warn("Respondo could not save session consent in browser storage.", error);
+  }
+}
 
 function resizeFrame() {
   window.parent.postMessage(
@@ -157,22 +175,22 @@ async function loadWidget() {
   }
 }
 
-if (parameters.get("consent") === "given") {
+if (parameters.get("consent") === "given" || hasSessionConsent()) {
   consent.hidden = true;
   content.hidden = false;
   loadWidget();
 } else {
-  consent.querySelector('[data-choice="accept"]').addEventListener("click", () => {
+  consent.querySelector('[data-choice="session"]').addEventListener("click", () => {
+    rememberSessionConsent();
     consent.hidden = true;
     content.hidden = false;
     loadWidget();
   });
 
-  consent.querySelector('[data-choice="decline"]').addEventListener("click", () => {
-    consent.replaceChildren(
-      document.createTextNode("Respondo wasn't loaded. Reload the page to change this choice."),
-    );
-    resizeFrame();
+  consent.querySelector('[data-choice="once"]').addEventListener("click", () => {
+    consent.hidden = true;
+    content.hidden = false;
+    loadWidget();
   });
 
   resizeFrame();

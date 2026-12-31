@@ -30,10 +30,6 @@
         font: inherit;
         cursor: pointer;
       }
-      #consent button[data-choice="decline"] {
-        color: #24292f;
-        background: #eaeef2;
-      }
     </style>
   </head>
   <body>
@@ -43,8 +39,8 @@
         <strong>Load direct responses from GitHub Pages?</strong>
         <p>Allowing this widget sends your IP address and this page URL to GitHub Pages,
         a service operated by Microsoft in the United States.</p>
-        <button type="button" data-choice="accept">Allow and load</button>
-        <button type="button" data-choice="decline">Not now</button>
+        <button type="button" data-choice="session">Allow and load for this browsing session</button>
+        <button type="button" data-choice="once">Allow and load only once</button>
       </div>
       <div id="content" hidden></div>
     </main>
